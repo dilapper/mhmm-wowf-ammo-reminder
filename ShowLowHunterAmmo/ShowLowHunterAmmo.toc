@@ -1,0 +1,9 @@
+## Interface: 16001
+## Title: ShowLowHunterAmmo
+## Notes: A movable icon that glows with your remaining count when the ammo you have equipped runs low.
+## Author: dilapper
+## Version: 1.0.0
+## SavedVariables: ShowLowHunterAmmoDB
+## IconTexture: Interface\Icons\INV_Ammo_Arrow_02
+
+ShowLowHunterAmmo.lua
