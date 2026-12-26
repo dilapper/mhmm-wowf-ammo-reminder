@@ -1,4 +1,4 @@
--- MhmmAmmoReminder: shows an icon of your equipped ammo, with the remaining
+-- MhmmHunterAmmoReminder: shows an icon of your equipped ammo, with the remaining
 -- count, glowing, whenever that count drops below a configurable threshold.
 
 local ADDON = ...
@@ -35,7 +35,7 @@ local function copyDefaults(src, dst)
     end
 end
 
-local function say(msg) print("|cff33ff99Mhmm Ammo Reminder:|r " .. msg) end
+local function say(msg) print("|cff33ff99Mhmm Hunter Ammo Reminder:|r " .. msg) end
 
 ---------------------------------------------------------------------------
 -- Icon frame
@@ -52,7 +52,7 @@ local function pulseAnim(region, lowAlpha)
 end
 
 local function createIcon()
-    local f = CreateFrame("Frame", "MhmmAmmoReminderIcon", UIParent)
+    local f = CreateFrame("Frame", "MhmmHunterAmmoReminderIcon", UIParent)
     f:SetFrameStrata("MEDIUM")
     f:SetClampedToScreen(true)
     f:SetMovable(true)
@@ -226,14 +226,14 @@ end
 ---------------------------------------------------------------------------
 
 local function createLockButton()
-    local b = CreateFrame("Button", "MhmmAmmoReminderLockButton", UIParent, "UIPanelButtonTemplate")
+    local b = CreateFrame("Button", "MhmmHunterAmmoReminderLockButton", UIParent, "UIPanelButtonTemplate")
     b:SetSize(120, 24)
     b:SetText("Lock position")
     b:SetPoint("TOP", icon, "BOTTOM", 0, -20)
     b:SetScript("OnClick", function()
         db.locked = true
         layout() update()
-        say("locked. Use /mhmmsla unlock to move again.")
+        say("locked. Use /mhmmammo unlock to move again.")
     end)
     return b
 end
@@ -242,7 +242,7 @@ end
 -- Options panel (Esc > Options > AddOns)
 ---------------------------------------------------------------------------
 
-local PANEL_NAME = "Mhmm Ammo Reminder"
+local PANEL_NAME = "Mhmm Hunter Ammo Reminder"
 local optionsCategory
 
 function optionsRefresh() end -- replaced once the panel exists
@@ -263,7 +263,7 @@ function createOptionsPanel()
 
     local refreshing = false
 
-    local slider = CreateFrame("Slider", "MhmmAmmoReminderScaleSlider", panel, "OptionsSliderTemplate")
+    local slider = CreateFrame("Slider", "MhmmHunterAmmoReminderScaleSlider", panel, "OptionsSliderTemplate")
     place(slider, 20, -110)
     slider:SetWidth(260)
     slider:SetMinMaxValues(0, 200)
@@ -278,7 +278,7 @@ function createOptionsPanel()
         sliderText:SetText("Icon scale: " .. db.scale .. "%")
     end)
 
-    local thresh = CreateFrame("Slider", "MhmmAmmoReminderThresholdSlider", panel, "OptionsSliderTemplate")
+    local thresh = CreateFrame("Slider", "MhmmHunterAmmoReminderThresholdSlider", panel, "OptionsSliderTemplate")
     place(thresh, 20, -210)
     thresh:SetWidth(260)
     thresh:SetMinMaxValues(10, 2000)
@@ -294,7 +294,7 @@ function createOptionsPanel()
         update()
     end)
 
-    local lock = CreateFrame("CheckButton", "MhmmAmmoReminderLockCheck", panel, "UICheckButtonTemplate")
+    local lock = CreateFrame("CheckButton", "MhmmHunterAmmoReminderLockCheck", panel, "UICheckButtonTemplate")
     place(lock, 16, -48)
     _G[lock:GetName() .. "Text"]:SetText("Lock icon position")
     lock:SetScript("OnClick", function(self)
@@ -371,8 +371,8 @@ frame:RegisterEvent("ADDON_LOADED")
 frame:SetScript("OnEvent", function(self, event, arg1)
     if event == "ADDON_LOADED" then
         if arg1 ~= ADDON then return end
-        MhmmAmmoReminderDB = MhmmAmmoReminderDB or {}
-        db = MhmmAmmoReminderDB
+        MhmmHunterAmmoReminderDB = MhmmHunterAmmoReminderDB or {}
+        db = MhmmHunterAmmoReminderDB
         copyDefaults(DEFAULTS, db)
 
         icon = createIcon()
@@ -389,9 +389,8 @@ frame:SetScript("OnEvent", function(self, event, arg1)
     update()
 end)
 
-SLASH_MHMMAMMOREMINDER1 = "/mhmmsla"
-SLASH_MHMMAMMOREMINDER2 = "/mhmmammo"
-SlashCmdList.MHMMAMMOREMINDER = function(msg)
+SLASH_MHMMHUNTERAMMOREMINDER1 = "/mhmmammo"
+SlashCmdList.MHMMHUNTERAMMOREMINDER = function(msg)
     if not db then return end
     local cmd, arg = msg:match("^(%S*)%s*(.-)$")
     cmd = cmd:lower()
@@ -406,7 +405,7 @@ SlashCmdList.MHMMAMMOREMINDER = function(msg)
             optionsRefresh()
             say("scale " .. db.scale .. "%")
         else
-            say("usage: /mhmmsla scale 0-200 (100 = default)")
+            say("usage: /mhmmammo scale 0-200 (100 = default)")
         end
     elseif cmd == "threshold" or cmd == "low" then
         local n = tonumber(arg)
@@ -415,7 +414,7 @@ SlashCmdList.MHMMAMMOREMINDER = function(msg)
             update() optionsRefresh()
             say("warning when ammo is below " .. db.threshold)
         else
-            say("usage: /mhmmsla threshold <number> (default " .. DEFAULTS.threshold .. ")")
+            say("usage: /mhmmammo threshold <number> (default " .. DEFAULTS.threshold .. ")")
         end
     elseif cmd == "options" or cmd == "config" then
         openOptions()
@@ -434,6 +433,6 @@ SlashCmdList.MHMMAMMOREMINDER = function(msg)
         db.onlyHunter = not db.onlyHunter applyActive()
         say(db.onlyHunter and "only active on Hunters." or "active on all classes (for testing).")
     else
-        say("/mhmmsla options | unlock | lock | scale <0-200> | threshold <n> | reset | test | status | all")
+        say("/mhmmammo options | unlock | lock | scale <0-200> | threshold <n> | reset | test | status | all")
     end
 end
