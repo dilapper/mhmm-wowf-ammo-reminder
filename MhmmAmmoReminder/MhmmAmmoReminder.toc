@@ -3,6 +3,7 @@
 ## Notes: A movable icon that glows with your remaining count when the ammo you have equipped runs low. A WoW Forever Addon created by and for the Mhmm Guild, developed using AI. These Addons are simple, lightweight and QOL.
 ## Author: dilapper
 ## Version: 1.1.1
+## X-Curse-Project-ID: 1904692
 ## SavedVariables: MhmmAmmoReminderDB
 ## IconTexture: Interface\AddOns\MhmmAmmoReminder\icon.tga
 
