@@ -1,3 +1,5 @@
+<img src="icon.png" alt="Mhmm Ammo Reminder icon" width="128">
+
 # Mhmm Ammo Reminder
 
 For Hunters who run out of ammo at the worst moment.
