@@ -2,8 +2,8 @@
 ## Title: Mhmm Ammo Reminder
 ## Notes: A movable icon that glows with your remaining count when the ammo you have equipped runs low. A WoW Forever Addon created by and for the Mhmm Guild, developed using AI. These Addons are simple, lightweight and QOL.
 ## Author: dilapper
-## Version: 1.0.0
-## SavedVariables: ShowLowHunterAmmoDB
+## Version: 1.1.0
+## SavedVariables: MhmmAmmoReminderDB
 ## IconTexture: Interface\Icons\INV_Ammo_Arrow_02
 
-ShowLowHunterAmmo.lua
+MhmmAmmoReminder.lua
