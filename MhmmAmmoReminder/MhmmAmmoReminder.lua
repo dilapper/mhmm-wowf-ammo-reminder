@@ -344,6 +344,29 @@ function openOptions()
 end
 
 local frame = CreateFrame("Frame")
+local EVENTS = {
+    "PLAYER_ENTERING_WORLD",
+    "UNIT_INVENTORY_CHANGED",
+    "PLAYER_EQUIPMENT_CHANGED",
+    "BAG_UPDATE",
+}
+local ticker
+
+-- Stay idle (no events, no timer) on classes the addon has nothing to show.
+local function applyActive()
+    local active = not db.onlyHunter or select(2, UnitClass("player")) == "HUNTER"
+    if active and not ticker then
+        for _, event in ipairs(EVENTS) do frame:RegisterEvent(event) end
+        -- Ammo is consumed as you shoot; poll as a backstop for missed events.
+        ticker = C_Timer.NewTicker(0.5, update)
+    elseif not active and ticker then
+        for _, event in ipairs(EVENTS) do frame:UnregisterEvent(event) end
+        ticker:Cancel()
+        ticker = nil
+    end
+    update()
+end
+
 frame:RegisterEvent("ADDON_LOADED")
 frame:SetScript("OnEvent", function(self, event, arg1)
     if event == "ADDON_LOADED" then
@@ -358,12 +381,10 @@ frame:SetScript("OnEvent", function(self, event, arg1)
         createOptionsPanel()
 
         self:UnregisterEvent("ADDON_LOADED")
-        self:RegisterEvent("PLAYER_ENTERING_WORLD")
-        self:RegisterEvent("UNIT_INVENTORY_CHANGED")
-        self:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
-        self:RegisterEvent("BAG_UPDATE")
-        -- Ammo is consumed as you shoot; poll as a backstop for missed events.
-        C_Timer.NewTicker(0.5, update)
+        self:RegisterEvent("PLAYER_LOGIN")
+    elseif event == "PLAYER_LOGIN" then
+        applyActive()
+        return
     end
     update()
 end)
@@ -410,7 +431,7 @@ SlashCmdList.MHMMAMMOREMINDER = function(msg)
             tostring(GetInventoryItemTexture("player", AMMO_SLOT)),
             tostring(GetInventoryItemCount("player", AMMO_SLOT)), tostring(usesAmmo())))
     elseif cmd == "all" then
-        db.onlyHunter = not db.onlyHunter update()
+        db.onlyHunter = not db.onlyHunter applyActive()
         say(db.onlyHunter and "only active on Hunters." or "active on all classes (for testing).")
     else
         say("/mhmmsla options | unlock | lock | scale <0-200> | threshold <n> | reset | test | status | all")
