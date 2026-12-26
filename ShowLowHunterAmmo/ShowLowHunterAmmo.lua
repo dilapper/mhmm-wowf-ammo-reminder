@@ -35,7 +35,7 @@ local function copyDefaults(src, dst)
     end
 end
 
-local function say(msg) print("|cff33ff99ShowLowHunterAmmo:|r " .. msg) end
+local function say(msg) print("|cff33ff99Mhmm Ammo Reminder:|r " .. msg) end
 
 ---------------------------------------------------------------------------
 -- Icon frame
@@ -242,7 +242,7 @@ end
 -- Options panel (Esc > Options > AddOns)
 ---------------------------------------------------------------------------
 
-local PANEL_NAME = "ShowLowHunterAmmo"
+local PANEL_NAME = "Mhmm Ammo Reminder"
 local optionsCategory
 
 function optionsRefresh() end -- replaced once the panel exists
