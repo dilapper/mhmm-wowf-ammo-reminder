@@ -1,4 +1,4 @@
--- ShowLowHunterAmmo: shows an icon of your equipped ammo, with the remaining
+-- MhmmAmmoReminder: shows an icon of your equipped ammo, with the remaining
 -- count, glowing, whenever that count drops below a configurable threshold.
 
 local ADDON = ...
@@ -52,7 +52,7 @@ local function pulseAnim(region, lowAlpha)
 end
 
 local function createIcon()
-    local f = CreateFrame("Frame", "ShowLowHunterAmmoIcon", UIParent)
+    local f = CreateFrame("Frame", "MhmmAmmoReminderIcon", UIParent)
     f:SetFrameStrata("MEDIUM")
     f:SetClampedToScreen(true)
     f:SetMovable(true)
@@ -226,14 +226,14 @@ end
 ---------------------------------------------------------------------------
 
 local function createLockButton()
-    local b = CreateFrame("Button", "ShowLowHunterAmmoLockButton", UIParent, "UIPanelButtonTemplate")
+    local b = CreateFrame("Button", "MhmmAmmoReminderLockButton", UIParent, "UIPanelButtonTemplate")
     b:SetSize(120, 24)
     b:SetText("Lock position")
     b:SetPoint("TOP", icon, "BOTTOM", 0, -20)
     b:SetScript("OnClick", function()
         db.locked = true
         layout() update()
-        say("locked. Use /sla unlock to move again.")
+        say("locked. Use /mhmmsla unlock to move again.")
     end)
     return b
 end
@@ -263,7 +263,7 @@ function createOptionsPanel()
 
     local refreshing = false
 
-    local slider = CreateFrame("Slider", "ShowLowHunterAmmoScaleSlider", panel, "OptionsSliderTemplate")
+    local slider = CreateFrame("Slider", "MhmmAmmoReminderScaleSlider", panel, "OptionsSliderTemplate")
     place(slider, 20, -110)
     slider:SetWidth(260)
     slider:SetMinMaxValues(0, 200)
@@ -278,7 +278,7 @@ function createOptionsPanel()
         sliderText:SetText("Icon scale: " .. db.scale .. "%")
     end)
 
-    local thresh = CreateFrame("Slider", "ShowLowHunterAmmoThresholdSlider", panel, "OptionsSliderTemplate")
+    local thresh = CreateFrame("Slider", "MhmmAmmoReminderThresholdSlider", panel, "OptionsSliderTemplate")
     place(thresh, 20, -210)
     thresh:SetWidth(260)
     thresh:SetMinMaxValues(10, 2000)
@@ -294,7 +294,7 @@ function createOptionsPanel()
         update()
     end)
 
-    local lock = CreateFrame("CheckButton", "ShowLowHunterAmmoLockCheck", panel, "UICheckButtonTemplate")
+    local lock = CreateFrame("CheckButton", "MhmmAmmoReminderLockCheck", panel, "UICheckButtonTemplate")
     place(lock, 16, -48)
     _G[lock:GetName() .. "Text"]:SetText("Lock icon position")
     lock:SetScript("OnClick", function(self)
@@ -348,8 +348,8 @@ frame:RegisterEvent("ADDON_LOADED")
 frame:SetScript("OnEvent", function(self, event, arg1)
     if event == "ADDON_LOADED" then
         if arg1 ~= ADDON then return end
-        ShowLowHunterAmmoDB = ShowLowHunterAmmoDB or {}
-        db = ShowLowHunterAmmoDB
+        MhmmAmmoReminderDB = MhmmAmmoReminderDB or {}
+        db = MhmmAmmoReminderDB
         copyDefaults(DEFAULTS, db)
 
         icon = createIcon()
@@ -368,9 +368,9 @@ frame:SetScript("OnEvent", function(self, event, arg1)
     update()
 end)
 
-SLASH_SHOWLOWHUNTERAMMO1 = "/sla"
-SLASH_SHOWLOWHUNTERAMMO2 = "/ammo"
-SlashCmdList.SHOWLOWHUNTERAMMO = function(msg)
+SLASH_MHMMAMMOREMINDER1 = "/mhmmsla"
+SLASH_MHMMAMMOREMINDER2 = "/mhmmammo"
+SlashCmdList.MHMMAMMOREMINDER = function(msg)
     if not db then return end
     local cmd, arg = msg:match("^(%S*)%s*(.-)$")
     cmd = cmd:lower()
@@ -385,7 +385,7 @@ SlashCmdList.SHOWLOWHUNTERAMMO = function(msg)
             optionsRefresh()
             say("scale " .. db.scale .. "%")
         else
-            say("usage: /sla scale 0-200 (100 = default)")
+            say("usage: /mhmmsla scale 0-200 (100 = default)")
         end
     elseif cmd == "threshold" or cmd == "low" then
         local n = tonumber(arg)
@@ -394,7 +394,7 @@ SlashCmdList.SHOWLOWHUNTERAMMO = function(msg)
             update() optionsRefresh()
             say("warning when ammo is below " .. db.threshold)
         else
-            say("usage: /sla threshold <number> (default " .. DEFAULTS.threshold .. ")")
+            say("usage: /mhmmsla threshold <number> (default " .. DEFAULTS.threshold .. ")")
         end
     elseif cmd == "options" or cmd == "config" then
         openOptions()
@@ -413,6 +413,6 @@ SlashCmdList.SHOWLOWHUNTERAMMO = function(msg)
         db.onlyHunter = not db.onlyHunter update()
         say(db.onlyHunter and "only active on Hunters." or "active on all classes (for testing).")
     else
-        say("/sla options | unlock | lock | scale <0-200> | threshold <n> | reset | test | status | all")
+        say("/mhmmsla options | unlock | lock | scale <0-200> | threshold <n> | reset | test | status | all")
     end
 end
