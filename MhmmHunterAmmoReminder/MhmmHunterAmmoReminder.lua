@@ -7,7 +7,10 @@ local AMMO_SLOT = 0   -- INVSLOT_AMMO
 local RANGED_SLOT = 18
 local BASE_SIZE = 48 -- icon size in pixels at 100% scale
 local FALLBACK_ICON = "Interface\\Icons\\INV_Ammo_Arrow_02"
+local ICON_INSET = 2 -- icon art sits this many pixels inside the border
+local PLAIN_QUALITY = 1 -- border colour (Common/white) when rarity is hidden
 local DEFAULTS = {
+    showRarity = true, -- colour the border by the ammo's rarity
     locked = false,
     scale = 100, -- percent, 0-200
     threshold = 200, -- warn when ammo count is below this
@@ -51,6 +54,25 @@ local function pulseAnim(region, lowAlpha)
     return ag
 end
 
+local function setBorderQuality(frame, quality)
+    local r, g, b = 1, 1, 1
+    local color = quality and ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[quality]
+    if color then r, g, b = color.r, color.g, color.b end
+    frame.border:SetVertexColor(r, g, b)
+end
+
+-- The border lives on its own child frame so it draws over the glow's child
+-- frame (child frames draw over their parent's textures).
+local function addBorder(frame)
+    local host = CreateFrame("Frame", nil, frame)
+    host:SetAllPoints(frame)
+    host:SetFrameLevel(frame:GetFrameLevel() + 3)
+    frame.border = host:CreateTexture(nil, "OVERLAY", nil, 6)
+    frame.border:SetAllPoints(frame)
+    frame.border:SetTexture("Interface\\Common\\WhiteIconFrame")
+    setBorderQuality(frame, nil)
+end
+
 local function createIcon()
     local f = CreateFrame("Frame", "MhmmHunterAmmoReminderIcon", UIParent)
     f:SetFrameStrata("MEDIUM")
@@ -59,11 +81,19 @@ local function createIcon()
     f:RegisterForDrag("LeftButton")
 
     f.icon = f:CreateTexture(nil, "ARTWORK")
-    f.icon:SetAllPoints()
+    f.icon:SetPoint("TOPLEFT", ICON_INSET, -ICON_INSET)
+    f.icon:SetPoint("BOTTOMRIGHT", -ICON_INSET, ICON_INSET)
     f.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+    addBorder(f)
 
-    -- Glow: pulsing additive border around the icon.
-    f.glow = f:CreateTexture(nil, "OVERLAY")
+    -- Glow: pulsing additive border around the icon. The glow art is lopsided
+    -- and oversized, so it lives in a clipping frame the size of the icon.
+    f.glowClip = CreateFrame("Frame", nil, f)
+    f.glowClip:SetAllPoints(f)
+    if f.glowClip.SetClipsChildren then f.glowClip:SetClipsChildren(true) end
+    local glowHost = CreateFrame("Frame", nil, f.glowClip)
+    glowHost:SetAllPoints(f.glowClip)
+    f.glow = glowHost:CreateTexture(nil, "OVERLAY")
     f.glow:SetTexture("Interface\\Buttons\\UI-ActionButton-Border")
     f.glow:SetBlendMode("ADD")
     f.glow:SetPoint("CENTER")
@@ -78,6 +108,19 @@ local function createIcon()
     f.shine:SetBlendMode("ADD")
     f.shine:Hide()
     f.shineAnim = pulseAnim(f.shine, 0.1)
+
+    -- Round the glow and shine so they stay inside the border's corners.
+    if f.CreateMaskTexture and f.glow.AddMaskTexture then
+        local function maskFor(host, region)
+            local mask = host:CreateMaskTexture()
+            mask:SetTexture("Interface\\Common\\common-iconmask", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+            mask:SetPoint("TOPLEFT", f, "TOPLEFT", 1, -1)
+            mask:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -1, 1)
+            region:AddMaskTexture(mask)
+        end
+        maskFor(glowHost, f.glow)
+        maskFor(f, f.shine)
+    end
 
     -- Remaining ammo count.
     f.count = f:CreateFontString(nil, "OVERLAY", "NumberFontNormal")
@@ -190,6 +233,7 @@ local function update()
     local tex = GetInventoryItemTexture("player", AMMO_SLOT)
     local count = tex and (GetInventoryItemCount("player", AMMO_SLOT) or 0) or 0
     icon.label:SetShown(not db.locked)
+    setBorderQuality(icon, tex and db.showRarity and GetInventoryItemQuality("player", AMMO_SLOT) or PLAIN_QUALITY)
 
     if testMode then
         icon:Show()
@@ -302,6 +346,14 @@ function createOptionsPanel()
         layout() update()
     end)
 
+    local rarity = CreateFrame("CheckButton", "MhmmHunterAmmoReminderRarityCheck", panel, "UICheckButtonTemplate")
+    place(rarity, 16, -256)
+    _G[rarity:GetName() .. "Text"]:SetText("Show ammo rarity on the icon border")
+    rarity:SetScript("OnClick", function(self)
+        db.showRarity = self:GetChecked() and true or false
+        update()
+    end)
+
     local reset = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
     reset:SetSize(160, 24)
     reset:SetText("Reset position and scale")
@@ -320,6 +372,7 @@ function createOptionsPanel()
         sliderText:SetText("Icon scale: " .. db.scale .. "%")
         threshText:SetText("Warn when ammo is below: " .. db.threshold)
         lock:SetChecked(db.locked)
+        rarity:SetChecked(db.showRarity)
     end
     panel:SetScript("OnShow", optionsRefresh)
 
@@ -416,6 +469,13 @@ SlashCmdList.MHMMHUNTERAMMOREMINDER = function(msg)
         else
             say("usage: /mhmmammo threshold <number> (default " .. DEFAULTS.threshold .. ")")
         end
+    elseif cmd == "rarity" then
+        local a = arg:lower()
+        if a == "on" then db.showRarity = true
+        elseif a == "off" then db.showRarity = false
+        else db.showRarity = not db.showRarity end
+        update() optionsRefresh()
+        say(db.showRarity and "border shows ammo rarity." or "border is plain (no rarity colour).")
     elseif cmd == "options" or cmd == "config" then
         openOptions()
     elseif cmd == "reset" then
@@ -433,6 +493,6 @@ SlashCmdList.MHMMHUNTERAMMOREMINDER = function(msg)
         db.onlyHunter = not db.onlyHunter applyActive()
         say(db.onlyHunter and "only active on Hunters." or "active on all classes (for testing).")
     else
-        say("/mhmmammo options | unlock | lock | scale <0-200> | threshold <n> | reset | test | status | all")
+        say("/mhmmammo options | unlock | lock | scale <0-200> | threshold <n> | rarity [on|off] | reset | test | status | all")
     end
 end

@@ -1,8 +1,8 @@
 ## Interface: 16001
 ## Title: Mhmm Hunter Ammo Reminder
-## Notes: A movable icon that glows with your remaining count when the ammo you have equipped runs low. A WoW Forever Addon created by and for the Mhmm Guild, developed using AI. These Addons are simple, lightweight and QOL.
+## Notes: Shows your equipped ammo with a pulsing green glow and the remaining count when it drops below your threshold (default 200). Also warns you if you have a bow, gun or crossbow equipped with no ammo. The icon has a rarity-coloured border (optional) and can be moved, locked and scaled. Type /mhmmammo, or go to Esc -> Interface -> Addons, for configuration. A WoW Forever Addon created by and for the Mhmm Guild, developed using AI. These Addons are simple, lightweight and QOL.
 ## Author: dilapper
-## Version: 1.2.0
+## Version: 1.3.0
 ## X-Curse-Project-ID: 1904692
 ## SavedVariables: MhmmHunterAmmoReminderDB
 ## IconTexture: Interface\AddOns\MhmmHunterAmmoReminder\icon.tga
